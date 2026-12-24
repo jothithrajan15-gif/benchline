@@ -1,0 +1,16 @@
+services:
+  benchline:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////data/benchline.db
+      COOKIE_SECURE: "false"
+      ENABLE_DEMO_SEED: "true"
+    volumes:
+      - benchline_data:/data
+    restart: unless-stopped
+volumes:
+  benchline_data:
