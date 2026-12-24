@@ -147,24 +147,28 @@ Staff subscribe to `/ws/events/{event_id}` using their session cookie. Visitors 
 
 The included Dockerfile builds React and runs FastAPI from one origin. The server serves the compiled Vite output and WebSockets from the same host. GitHub Pages is **not** suitable for this full-stack application because it cannot run the Python API, database transactions or WebSocket server.
 
-A no-cost prototype deployment can use:
+A one-click prototype deployment is available through Render:
 
-- **GitHub** for the source repository.
-- **Render Free Web Service** for the Docker application.
-- **Neon Free Postgres** for persistent application data.
+[Deploy BENCHLINE to Render](https://render.com/deploy?repo=https://github.com/jothithrajan15-gif/benchline)
 
-This avoids SQLite on ephemeral hosting filesystems. Render documents that free web services spin down after 15 minutes without inbound traffic, take about a minute to wake, and lose local filesystem changes during restarts/redeploys. Render's free Postgres expires after 30 days, so this configuration uses Neon rather than Render Postgres. Neon currently documents a $0 Free plan with 1 GB storage per project and 100 compute-unit hours per month; check provider limits before relying on the service for a real event.
+The Blueprint provisions a Docker web service and a PostgreSQL database in Singapore. It sets `COOKIE_SECURE=true` and `ENABLE_DEMO_SEED=false`; the public deployment starts with a clean database, so register the first organiser account after deployment.
+
+**Free-tier limits to understand before using real event data:**
+
+- Render's free web service spins down after 15 minutes without inbound traffic; the next start can take about a minute.
+- Render's free Postgres database is limited to 1 GB and expires 30 days after creation. Upgrade it before expiry or change `DATABASE_URL` to a persistent PostgreSQL provider such as Neon.
+- Free service filesystems are ephemeral. BENCHLINE uses the linked PostgreSQL database rather than local SQLite for hosted data.
 
 ### Deployment steps
 
-1. Create a public GitHub repository named `benchline` and push this project to its `main` branch.
-2. Create a free Neon project and database. Copy its PostgreSQL connection string. For SQLAlchemy, use `postgresql+psycopg://...` (the backend also normalises `postgres://` and `postgresql://` URLs).
-3. In Render, create a **Blueprint** and connect the `benchline` GitHub repository. Render will read `render.yaml` and create the Docker web service.
-4. When prompted for `DATABASE_URL`, paste the Neon connection string. Keep `COOKIE_SECURE=true` and `ENABLE_DEMO_SEED=false`.
-5. Deploy. Render's health check uses `/api/health`. Open the Render service URL, register an organiser account and create an event.
-6. Verify visitor registration, technician invitation, live WebSocket updates and the event report on the deployed URL.
+1. Open the Render deployment link above and sign in.
+2. Connect GitHub and grant Render access to `jothithrajan15-gif/benchline`.
+3. Review the Blueprint. It should show one web service and one Postgres database, both in Singapore.
+4. Click **Deploy Blueprint**. Render builds the React frontend in Docker, installs the FastAPI backend, provisions Postgres and checks `/api/health`.
+5. When the service shows **Live**, open its `.onrender.com` URL, register an organiser and create an event.
+6. Exercise visitor registration, technician invitation, queue updates and the event report before using it for an actual event.
 
-The free Render service may cold-start after inactivity. The Neon free plan has monthly compute/storage/egress quotas. These are free-tier prototype limits, not a production availability guarantee. For a real repair event with important personal or operational data, use a paid always-on application tier and a database with a backup/restore plan.
+This free configuration is for a prototype, not continuous production service. For ongoing event records, upgrade the database before day 30 or use an external persistent Postgres database from the start. For an actual repair event with important personal or operational data, use an always-on application tier and a database with a backup/restore plan.
 
 Before any production deployment:
 
