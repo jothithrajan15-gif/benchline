@@ -16,5 +16,5 @@ COPY backend/ /app/backend/
 COPY --from=frontend-build /frontend/dist /app/frontend/dist
 RUN mkdir -p /data
 ENV DATABASE_URL=sqlite:////data/benchline.db COOKIE_SECURE=true ENABLE_DEMO_SEED=false
-EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--app-dir", "/app/backend", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*"]
+EXPOSE 10000
+CMD ["sh", "-c", "exec uvicorn app.main:app --app-dir /app/backend --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers --forwarded-allow-ips='*'"]
