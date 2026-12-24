@@ -3,7 +3,7 @@ name: Import BENCHLINE application source
 on:
   push:
     paths:
-      - "benchline-app-source.zip"
+      - "upload-parts/**"
 
 permissions:
   contents: write
@@ -17,16 +17,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Extract backend and frontend
+      - name: Reassemble and import source
         run: |
           set -euo pipefail
+          cat upload-parts/*.b64 | base64 --decode > /tmp/benchline-source.zip
           mkdir -p /tmp/benchline-import
-          unzip -q benchline-app-source.zip -d /tmp/benchline-import
+          unzip -q /tmp/benchline-source.zip -d /tmp/benchline-import
           test -f /tmp/benchline-import/backend/app/main.py
           test -f /tmp/benchline-import/frontend/src/App.tsx
           cp -a /tmp/benchline-import/backend .
           cp -a /tmp/benchline-import/frontend .
-          rm -f benchline-app-source.zip
           rm -rf upload-parts
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
