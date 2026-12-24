@@ -1,0 +1,32 @@
+name: Import BENCHLINE project source
+
+on:
+  push:
+    paths:
+      - "benchline-full-stack.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract project into repository root
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/benchline-import
+          unzip -q benchline-full-stack.zip -d /tmp/benchline-import
+          test -f /tmp/benchline-import/benchline/README.md
+          cp -a /tmp/benchline-import/benchline/. .
+          rm -f benchline-full-stack.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add BENCHLINE full-stack source"
+          git push
