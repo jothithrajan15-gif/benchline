@@ -3,13 +3,23 @@ services:
     name: benchline
     runtime: docker
     plan: free
+    region: singapore
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: benchline-db
+          property: connectionString
       - key: COOKIE_SECURE
         value: "true"
       - key: ENABLE_DEMO_SEED
         value: "false"
+
+databases:
+  - name: benchline-db
+    databaseName: benchline
+    user: benchline
+    plan: free
+    region: singapore
